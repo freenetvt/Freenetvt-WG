@@ -1,126 +1,89 @@
 import os
 import shutil
 import subprocess
+import sys
 
-REPO_RAW_BASE = "https://raw.githubusercontent.com/freenetvt/Freenetvt-WG/main"
-
-CYAN = "\033[96m"
+RESET = "\033[0m"
 GREEN = "\033[92m"
 YELLOW = "\033[93m"
+CYAN = "\033[96m"
 RED = "\033[91m"
-BOLD = "\033[1m"
-RESET = "\033[0m"
 
+BASE_DIR = "/data/data/com.termux/files/home/Freenetvt-WG"
+SSTP_SCRIPT = os.path.join(BASE_DIR, "scripts", "sstp_scan.py")
+SSTP_SRC = os.path.join(BASE_DIR, "sstp_output")
+SSTP_DST = "/sdcard/Download/Freenetvt-SSTP"
 
-def clear():
-    os.system("clear")
-
-
-def run_py(path):
-    if os.path.exists(path):
-        subprocess.run(["python", path])
-    else:
-        print(f"{RED}File not found: {path}{RESET}")
-
-
-def export_to_downloads():
-    dl_dir = os.path.expanduser("~/storage/downloads")
-    os.makedirs(dl_dir, exist_ok=True)
-    copied = False
-    for src, dst in [("targets.txt", "scanned_ips.txt"), ("working_configs.txt", "wg_configs.txt")]:
-        if os.path.exists(src):
-            shutil.copy2(src, os.path.join(dl_dir, dst))
-            print(f"{GREEN}Saved to Download as: {dst}{RESET}")
-            copied = True
-    if not copied:
-        print(f"{YELLOW}No output files found to copy yet.{RESET}")
-
-
-def update_files():
-    files = ["run.py", "scripts/gen_ips.py", "scripts/make_configs.py"]
-    os.makedirs("scripts", exist_ok=True)
-    for rel in files:
-        url = f"{REPO_RAW_BASE}/{rel}"
-        res = subprocess.run(["curl", "-sL", url, "-o", rel])
-        status = "Updated" if res.returncode == 0 else "Download error"
-        print(f"{rel}: {status}")
-
-
-while True:
-    clear()
-    print(f"{CYAN}{BOLD}╔══════════════════════════════════════════════╗")
-    print(f"║              ✦  𝑭𝒓𝒆𝒆𝒏𝒆𝒕𝒗𝒕  ✦               ║")
-    print(f"╠══════════════════════════════════════════════╣{RESET}")
+def show_menu():
+    print(f"{CYAN}=== Freenetvt Tool ==={RESET}")
     print(f"{GREEN}  [1]{RESET} Scan clean IPs (targets.txt)")
     print(f"{GREEN}  [2]{RESET} Build WireGuard configs (working_configs.txt)")
     print(f"{GREEN}  [3]{RESET} Copy outputs to phone Download folder")
-    print(f"{YELLOW}  [5] Scan SSTP (VPN Gate)
-[6] Save SSTP to Downloads
-[4]{RESET} Update files from GitHub")
-print("[5] Scan SSTP (VPN Gate)")
-print("[6] Save SSTP to Downloads")
+    print(f"{GREEN}  [4]{RESET} Update files from GitHub")
+    print(f"{YELLOW}  [5]{RESET} Scan SSTP (VPN Gate)")
+    print(f"{YELLOW}  [6]{RESET} Save SSTP to Downloads")
     print(f"{RED}  [0]{RESET} Exit")
-    print(f"{CYAN}{BOLD}╚══════════════════════════════════════════════╝{RESET}")
 
-    choice = input(f"\n{BOLD}Enter choice: {RESET}").strip()
+def update_repo():
+    subprocess.run(["git", "pull"], cwd=BASE_DIR, check=False)
 
-    if choice == "1":
-        run_py("scripts/gen_ips.py")
-        input(f"\n{YELLOW}Press Enter to continue...{RESET}")
-    elif choice == "2":
-        run_py("scripts/make_configs.py")
-        input(f"\n{YELLOW}Press Enter to continue...{RESET}")
-    elif choice == "3":
-        export_to_downloads()
-        input(f"\n{YELLOW}Press Enter to continue...{RESET}")
-    elif choice == "4":
-        update_files()
-        input(f"\n{YELLOW}Press Enter to continue...{RESET}")
-    elif choice == "0":
-        break
-
-if "choice" in locals() and str(choice).strip() == "5":
-    import subprocess
-    subprocess.run(["python", "scripts/sstp_scan.py"])
-elif "choice" in locals() and str(choice).strip() == "6":
-    import os, shutil
-    src_dir = "/data/data/com.termux/files/home/Freenetvt-WG/sstp_output"
-    dst_dir = "/sdcard/Download/Freenetvt-SSTP"
+def save_sstp_to_downloads():
     if not os.path.exists("/sdcard/Download"):
         os.system("termux-setup-storage")
-    os.makedirs(dst_dir, exist_ok=True)
+    os.makedirs(SSTP_DST, exist_ok=True)
     copied = 0
-    if os.path.isdir(src_dir):
-        for fname in os.listdir(src_dir):
-            src_file = os.path.join(src_dir, fname)
+    if os.path.isdir(SSTP_SRC):
+        for fname in os.listdir(SSTP_SRC):
+            src_file = os.path.join(SSTP_SRC, fname)
             if os.path.isfile(src_file):
-                shutil.copy2(src_file, os.path.join(dst_dir, fname))
+                shutil.copy2(src_file, os.path.join(SSTP_DST, fname))
                 copied += 1
     if copied:
-        print(f"Saved {copied} SSTP file(s) to {dst_dir}")
+        print(f"{GREEN}Saved {copied} SSTP file(s) to {SSTP_DST}{RESET}")
     else:
-        print("No SSTP scan files found yet. Run option [5] first.")
+        print(f"{YELLOW}No SSTP scan files found yet. Run option [5] first.{RESET}")
 
-if str(locals().get("choice","")).strip()=="5":
- import subprocess; subprocess.run(["python","scripts/sstp_scan.py"])
-elif str(locals().get("choice","")).strip()=="6":
- import os,shutil; src="scripts/../sstp_output"; dst="/sdcard/Download/Freenetvt-SSTP"; os.makedirs(dst,exist_ok=True); [shutil.copy2(os.path.join(src,f),os.path.join(dst,f)) for f in os.listdir(src)] if os.path.isdir(src) else None; print("Done SSTP copy")
+def main():
+    while True:
+        show_menu()
+        choice = input("Enter choice: ").strip()
+        if choice == "1":
+            for cand in ["scan.py", "scripts/scan.py", "scanner.py"]:
+                fp = os.path.join(BASE_DIR, cand)
+                if os.path.isfile(fp):
+                    subprocess.run(["python", fp], cwd=BASE_DIR)
+                    break
+            else:
+                print("Scanner script not found.")
+        elif choice == "2":
+            for cand in ["build.py", "scripts/build.py", "make_configs.py"]:
+                fp = os.path.join(BASE_DIR, cand)
+                if os.path.isfile(fp):
+                    subprocess.run(["python", fp], cwd=BASE_DIR)
+                    break
+            else:
+                print("Config builder script not found.")
+        elif choice == "3":
+            for cand in ["copy_to_download.py", "scripts/copy_to_download.py"]:
+                fp = os.path.join(BASE_DIR, cand)
+                if os.path.isfile(fp):
+                    subprocess.run(["python", fp], cwd=BASE_DIR)
+                    break
+            else:
+                print("Download copy script not found.")
+        elif choice == "4":
+            update_repo()
+        elif choice == "5":
+            if os.path.isfile(SSTP_SCRIPT):
+                subprocess.run(["python", SSTP_SCRIPT], cwd=BASE_DIR)
+            else:
+                print("scripts/sstp_scan.py not found.")
+        elif choice == "6":
+            save_sstp_to_downloads()
+        elif choice == "0":
+            sys.exit(0)
+        else:
+            print("Invalid choice.")
 
-if str(locals().get("choice", "")).strip() == "5":
-    import subprocess
-    subprocess.run(["python", "/data/data/com.termux/files/home/Freenetvt-WG/scripts/sstp_scan.py"])
-elif str(locals().get("choice", "")).strip() == "6":
-    import os, shutil
-    src_dir = "/data/data/com.termux/files/home/Freenetvt-WG/sstp_output"
-    dst_dir = "/sdcard/Download/Freenetvt-SSTP"
-    if not os.path.exists("/sdcard/Download"):
-        os.system("termux-setup-storage")
-    os.makedirs(dst_dir, exist_ok=True)
-    copied = 0
-    if os.path.isdir(src_dir):
-        for fname in os.listdir(src_dir):
-            fp = os.path.join(src_dir, fname)
-            if os.path.isfile(fp):
-                shutil.copy2(fp, os.path.join(dst_dir, fname))
-                copied += 1
-    print(f"Saved {copied} SSTP file(s) to {dst_dir}" if copied else "No SSTP scan files found yet. Run option [5] first.")
+if __name__ == "__main__":
+    main()
