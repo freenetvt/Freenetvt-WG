@@ -97,3 +97,14 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# === CDN_SHIR_KHORSHID_MENU ===
+def _run_cdn_menu_choice(choice):
+    import subprocess, sys
+    if choice == "7":
+        subprocess.run([sys.executable, "scripts/cdn_forting_scan.py"], check=False)
+        return True
+    if choice == "8":
+        subprocess.run([sys.executable, "scripts/copy_cdn_output.py"], check=False)
+        return True
+    return False
