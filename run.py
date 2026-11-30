@@ -54,7 +54,9 @@ while True:
     print(f"{GREEN}  [1]{RESET} Scan clean IPs (targets.txt)")
     print(f"{GREEN}  [2]{RESET} Build WireGuard configs (working_configs.txt)")
     print(f"{GREEN}  [3]{RESET} Copy outputs to phone Download folder")
-    print(f"{YELLOW}  [4]{RESET} Update files from GitHub")
+    print(f"{YELLOW}  [5] Scan SSTP (VPN Gate)
+[6] Save SSTP to Downloads
+[4]{RESET} Update files from GitHub")
     print(f"{RED}  [0]{RESET} Exit")
     print(f"{CYAN}{BOLD}╚══════════════════════════════════════════════╝{RESET}")
 
@@ -74,3 +76,25 @@ while True:
         input(f"\n{YELLOW}Press Enter to continue...{RESET}")
     elif choice == "0":
         break
+
+if "choice" in locals() and str(choice).strip() == "5":
+    import subprocess
+    subprocess.run(["python", "scripts/sstp_scan.py"])
+elif "choice" in locals() and str(choice).strip() == "6":
+    import os, shutil
+    src_dir = "/data/data/com.termux/files/home/Freenetvt-WG/sstp_output"
+    dst_dir = "/sdcard/Download/Freenetvt-SSTP"
+    if not os.path.exists("/sdcard/Download"):
+        os.system("termux-setup-storage")
+    os.makedirs(dst_dir, exist_ok=True)
+    copied = 0
+    if os.path.isdir(src_dir):
+        for fname in os.listdir(src_dir):
+            src_file = os.path.join(src_dir, fname)
+            if os.path.isfile(src_file):
+                shutil.copy2(src_file, os.path.join(dst_dir, fname))
+                copied += 1
+    if copied:
+        print(f"Saved {copied} SSTP file(s) to {dst_dir}")
+    else:
+        print("No SSTP scan files found yet. Run option [5] first.")
