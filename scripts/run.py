@@ -1,0 +1,71 @@
+import os
+import shutil
+import subprocess
+
+REPO_RAW_BASE = "https://raw.githubusercontent.com/freenetvt/Freenetvt-WG/main"
+
+CYAN = "\033[96m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+def clear():
+    os.system("clear")
+
+def run_py(path):
+    if os.path.exists(path):
+        subprocess.run(["python", path])
+    else:
+        print(f"{RED}فایل {path} پیدا نشد.{RESET}")
+
+def export_to_downloads():
+    dl_dir = os.path.expanduser("~/storage/downloads")
+    os.makedirs(dl_dir, exist_ok=True)
+    copied = False
+    for src, dst in [("targets.txt", "ips_277.txt"), ("working_configs.txt", "wg_configs.txt")]:
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(dl_dir, dst))
+            print(f"{GREEN}ذخیره شد در Download با نام: {dst}{RESET}")
+            copied = True
+    if not copied:
+        print(f"{YELLOW}هنوز فایلی برای کپی ساخته نشده است.{RESET}")
+
+def update_files():
+    files = ["run.py", "scripts/gen_ips.py", "scripts/make_configs.py"]
+    os.makedirs("scripts", exist_ok=True)
+    for rel in files:
+        url = f"{REPO_RAW_BASE}/{rel}"
+        res = subprocess.run(["curl", "-sL", url, "-o", rel])
+        status = "به‌روز شد" if res.returncode == 0 else "خطا در دریافت"
+        print(f"{rel}: {status}")
+
+while True:
+    clear()
+    print(f"{CYAN}{BOLD}╔══════════════════════════════════════╗")
+    print(f"║           ✦  𝑭𝒓𝒆𝒆𝒏𝒆𝒕𝒗𝒕  ✦            ║")
+    print(f"╠══════════════════════════════════════╣{RESET}")
+    print(f"{GREEN}  [1]{RESET} تولید لیست آی‌پی (targets.txt)")
+    print(f"{GREEN}  [2]{RESET} ساخت کانفیگ وایرگارد (working_configs.txt)")
+    print(f"{GREEN}  [3]{RESET} کپی خروجی‌ها به پوشه Download گوشی")
+    print(f"{YELLOW}  [4]{RESET} آپدیت فایل‌ها از گیت‌هاب")
+    print(f"{RED}  [0]{RESET} خروج")
+    print(f"{CYAN}{BOLD}╚══════════════════════════════════════╝{RESET}")
+
+    choice = input(f"\n{BOLD}گزینه را وارد کنید: {RESET}").strip()
+
+    if choice == "1":
+        run_py("scripts/gen_ips.py")
+        input(f"\n{YELLOW}Enter بزنید...{RESET}")
+    elif choice == "2":
+        run_py("scripts/make_configs.py")
+        input(f"\n{YELLOW}Enter بزنید...{RESET}")
+    elif choice == "3":
+        export_to_downloads()
+        input(f"\n{YELLOW}Enter بزنید...{RESET}")
+    elif choice == "4":
+        update_files()
+        input(f"\n{YELLOW}Enter بزنید...{RESET}")
+    elif choice == "0":
+        break
