@@ -71,7 +71,7 @@ def probe_sstp_tls(item):
             with ctx.wrap_socket(sock, server_hostname=ip) as ssock:
                 req = (
                     f"SSTP_DUPLEX_POST /sra_{{BA195980-CD49-458b-9E23-C84EE01CD75B}}/ HTTP/1.1\r\n"
-                    f"Host: {ip}\r\n"
+                    f"Host: {host or ip}\r\n"
                     f"Content-Length: 0\r\n\r\n"
                 ).encode("utf-8")
                 ssock.sendall(req)
