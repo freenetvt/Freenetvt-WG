@@ -36,6 +36,8 @@ def menu():
     print(f"  {C_CYAN}[4]{C_RESET} Update from GitHub      {C_DIM}(git pull){C_RESET}")
     print(f"  {C_YELLOW}[5]{C_RESET} Scan SSTP (VPN Gate)    {C_DIM}(sstp_output){C_RESET}")
     print(f"  {C_YELLOW}[6]{C_RESET} Save SSTP to Downloads  {C_DIM}(Download/Freenetvt-SSTP){C_RESET}")
+    print("7. Scan CDN Fronting (Shir-o-Khorshid)")
+    print("8. Copy CDN Output to Download")
     print(f"  {C_RED}[0]{C_RESET} Exit")
     print(f"{C_CYAN}────────────────────────────────────────────────{C_RESET}")
 
