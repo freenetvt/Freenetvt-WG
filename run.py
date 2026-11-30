@@ -27,7 +27,7 @@ def export_to_downloads():
     dl_dir = os.path.expanduser("~/storage/downloads")
     os.makedirs(dl_dir, exist_ok=True)
     copied = False
-    for src, dst in [("targets.txt", "ips_277.txt"), ("working_configs.txt", "wg_configs.txt")]:
+    for src, dst in [("targets.txt", "scanned_ips.txt"), ("working_configs.txt", "wg_configs.txt")]:
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(dl_dir, dst))
             print(f"{GREEN}Saved to Download as: {dst}{RESET}")
@@ -51,7 +51,7 @@ while True:
     print(f"{CYAN}{BOLD}╔══════════════════════════════════════════════╗")
     print(f"║              ✦  𝑭𝒓𝒆𝒆𝒏𝒆𝒕𝒗𝒕  ✦               ║")
     print(f"╠══════════════════════════════════════════════╣{RESET}")
-    print(f"{GREEN}  [1]{RESET} Generate IP list (targets.txt)")
+    print(f"{GREEN}  [1]{RESET} Scan clean IPs (targets.txt)")
     print(f"{GREEN}  [2]{RESET} Build WireGuard configs (working_configs.txt)")
     print(f"{GREEN}  [3]{RESET} Copy outputs to phone Download folder")
     print(f"{YELLOW}  [4]{RESET} Update files from GitHub")
