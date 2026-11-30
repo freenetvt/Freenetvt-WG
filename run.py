@@ -98,3 +98,8 @@ elif "choice" in locals() and str(choice).strip() == "6":
         print(f"Saved {copied} SSTP file(s) to {dst_dir}")
     else:
         print("No SSTP scan files found yet. Run option [5] first.")
+
+if str(locals().get("choice","")).strip()=="5":
+ import subprocess; subprocess.run(["python","scripts/sstp_scan.py"])
+elif str(locals().get("choice","")).strip()=="6":
+ import os,shutil; src="scripts/../sstp_output"; dst="/sdcard/Download/Freenetvt-SSTP"; os.makedirs(dst,exist_ok=True); [shutil.copy2(os.path.join(src,f),os.path.join(dst,f)) for f in os.listdir(src)] if os.path.isdir(src) else None; print("Done SSTP copy")
