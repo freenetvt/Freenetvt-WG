@@ -3,87 +3,97 @@ import shutil
 import subprocess
 import sys
 
-RESET = "\033[0m"
-GREEN = "\033[92m"
-YELLOW = "\033[93m"
-CYAN = "\033[96m"
-RED = "\033[91m"
-
 BASE_DIR = "/data/data/com.termux/files/home/Freenetvt-WG"
+SCAN_IPS = os.path.join(BASE_DIR, "scan_ips.py")
+MAKE_CFGS = os.path.join(BASE_DIR, "scripts", "make_configs.py")
 SSTP_SCRIPT = os.path.join(BASE_DIR, "scripts", "sstp_scan.py")
 SSTP_SRC = os.path.join(BASE_DIR, "sstp_output")
 SSTP_DST = "/sdcard/Download/Freenetvt-SSTP"
+WG_DST = "/sdcard/Download/Freenetvt"
 
-def show_menu():
-    print(f"{CYAN}=== Freenetvt Tool ==={RESET}")
-    print(f"{GREEN}  [1]{RESET} Scan clean IPs (targets.txt)")
-    print(f"{GREEN}  [2]{RESET} Build WireGuard configs (working_configs.txt)")
-    print(f"{GREEN}  [3]{RESET} Copy outputs to phone Download folder")
-    print(f"{GREEN}  [4]{RESET} Update files from GitHub")
-    print(f"{YELLOW}  [5]{RESET} Scan SSTP (VPN Gate)")
-    print(f"{YELLOW}  [6]{RESET} Save SSTP to Downloads")
-    print(f"{RED}  [0]{RESET} Exit")
+C_RESET = "\033[0m"
+C_BOLD = "\033[1m"
+C_CYAN = "\033[96m"
+C_GREEN = "\033[92m"
+C_YELLOW = "\033[93m"
+C_RED = "\033[91m"
+C_DIM = "\033[2m"
 
-def update_repo():
-    subprocess.run(["git", "pull"], cwd=BASE_DIR, check=False)
+def clear_screen():
+    os.system("clear")
 
-def save_sstp_to_downloads():
+def banner():
+    print(f"{C_CYAN}{C_BOLD}╔══════════════════════════════════════════════╗{C_RESET}")
+    print(f"{C_CYAN}{C_BOLD}║          ✦  F R E E N E T V T  ✦           ║{C_RESET}")
+    print(f"{C_DIM}        WireGuard & Standalone SSTP Suite      {C_RESET}")
+    print(f"{C_CYAN}{C_BOLD}╚══════════════════════════════════════════════╝{C_RESET}")
+
+def menu():
+    banner()
+    print(f"  {C_GREEN}[1]{C_RESET} Scan Clean IPs        {C_DIM}(scan_ips.py){C_RESET}")
+    print(f"  {C_GREEN}[2]{C_RESET} Build WireGuard         {C_DIM}(make_configs.py){C_RESET}")
+    print(f"  {C_GREEN}[3]{C_RESET} Copy WG to Downloads    {C_DIM}(Download/Freenetvt){C_RESET}")
+    print(f"  {C_CYAN}[4]{C_RESET} Update from GitHub      {C_DIM}(git pull){C_RESET}")
+    print(f"  {C_YELLOW}[5]{C_RESET} Scan SSTP (VPN Gate)    {C_DIM}(sstp_output){C_RESET}")
+    print(f"  {C_YELLOW}[6]{C_RESET} Save SSTP to Downloads  {C_DIM}(Download/Freenetvt-SSTP){C_RESET}")
+    print(f"  {C_RED}[0]{C_RESET} Exit")
+    print(f"{C_CYAN}────────────────────────────────────────────────{C_RESET}")
+
+def copy_wg():
+    if not os.path.exists("/sdcard/Download"):
+        os.system("termux-setup-storage")
+    os.makedirs(WG_DST, exist_ok=True)
+    count = 0
+    for fname in ["scanned_ips.txt", "targets.txt", "working_configs.txt"]:
+        src = os.path.join(BASE_DIR, fname)
+        if os.path.isfile(src):
+            shutil.copy2(src, os.path.join(WG_DST, fname))
+            count += 1
+    print(f"{C_GREEN}✔ {count} فایل وایرگارد در {WG_DST} ذخیره شد.{C_RESET}")
+
+def save_sstp():
     if not os.path.exists("/sdcard/Download"):
         os.system("termux-setup-storage")
     os.makedirs(SSTP_DST, exist_ok=True)
-    copied = 0
+    files = []
     if os.path.isdir(SSTP_SRC):
-        for fname in os.listdir(SSTP_SRC):
-            src_file = os.path.join(SSTP_SRC, fname)
-            if os.path.isfile(src_file):
-                shutil.copy2(src_file, os.path.join(SSTP_DST, fname))
-                copied += 1
-    if copied:
-        print(f"{GREEN}Saved {copied} SSTP file(s) to {SSTP_DST}{RESET}")
-    else:
-        print(f"{YELLOW}No SSTP scan files found yet. Run option [5] first.{RESET}")
+        files = [f for f in os.listdir(SSTP_SRC) if os.path.isfile(os.path.join(SSTP_SRC, f))]
+    if not files:
+        print(f"{C_YELLOW}⚠ هنوز فایل SSTP ساخته نشده؛ ابتدا گزینه [5] را بزنید.{C_RESET}")
+        return
+    for fname in files:
+        shutil.copy2(os.path.join(SSTP_SRC, fname), os.path.join(SSTP_DST, fname))
+    print(f"{C_GREEN}✔ {len(files)} فایل SSTP در {SSTP_DST} ذخیره شد.{C_RESET}")
 
 def main():
     while True:
-        show_menu()
-        choice = input("Enter choice: ").strip()
+        clear_screen()
+        menu()
+        choice = input(f"{C_BOLD}Select option > {C_RESET}").strip()
         if choice == "1":
-            for cand in ["scan.py", "scripts/scan.py", "scanner.py"]:
-                fp = os.path.join(BASE_DIR, cand)
-                if os.path.isfile(fp):
-                    subprocess.run(["python", fp], cwd=BASE_DIR)
-                    break
-            else:
-                print("Scanner script not found.")
+            subprocess.run(["python", SCAN_IPS], cwd=BASE_DIR)
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "2":
-            for cand in ["build.py", "scripts/build.py", "make_configs.py"]:
-                fp = os.path.join(BASE_DIR, cand)
-                if os.path.isfile(fp):
-                    subprocess.run(["python", fp], cwd=BASE_DIR)
-                    break
-            else:
-                print("Config builder script not found.")
+            subprocess.run(["python", MAKE_CFGS], cwd=BASE_DIR)
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "3":
-            for cand in ["copy_to_download.py", "scripts/copy_to_download.py"]:
-                fp = os.path.join(BASE_DIR, cand)
-                if os.path.isfile(fp):
-                    subprocess.run(["python", fp], cwd=BASE_DIR)
-                    break
-            else:
-                print("Download copy script not found.")
+            copy_wg()
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "4":
-            update_repo()
+            subprocess.run(["git", "pull"], cwd=BASE_DIR, check=False)
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "5":
-            if os.path.isfile(SSTP_SCRIPT):
-                subprocess.run(["python", SSTP_SCRIPT], cwd=BASE_DIR)
-            else:
-                print("scripts/sstp_scan.py not found.")
+            subprocess.run(["python", SSTP_SCRIPT], cwd=BASE_DIR)
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "6":
-            save_sstp_to_downloads()
+            save_sstp()
+            input(f"{C_DIM}Enter برای بازگشت به منو...{C_RESET}")
         elif choice == "0":
+            clear_screen()
             sys.exit(0)
         else:
-            print("Invalid choice.")
+            print(f"{C_RED}گزینه نامعتبر است.{C_RESET}")
+            input(f"{C_DIM}Enter برای ادامه...{C_RESET}")
 
 if __name__ == "__main__":
     main()
