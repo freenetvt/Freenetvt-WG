@@ -4,6 +4,8 @@ import io
 import os
 import socket
 import ssl
+import sys
+import threading
 import time
 import urllib.request
 
@@ -20,8 +22,38 @@ VPN_GATE_URLS = [
     "http://www.vpngate.net/api/iphone/",
 ]
 TIMEOUT = 2.5
-WORKERS = 30
+WORKERS = 25
 L2TP_PORTS = (1701, 500, 4500)
+
+# ANSI Colors (Green & Beetroot/Burgundy Red)
+C_RESET = "\033[0m"
+C_BOLD = "\033[1m"
+C_GREEN = "\033[38;5;46m"
+C_GREEN_DIM = "\033[38;5;40m"
+C_BEET = "\033[38;5;125m"     # رنگ قرمز چغندری / جیگری
+C_BEET_TEXT = "\033[38;5;161m"
+C_CYAN = "\033[96m"
+C_DIM = "\033[2m"
+
+PRINT_LOCK = threading.Lock()
+
+
+def render_box(proto, target_str, ok, ms=None):
+    status_txt = f"{C_BOLD}{C_GREEN}{ms} ms{C_RESET}" if ok else f"{C_BEET_TEXT}TIMEOUT{C_RESET}"
+    plain_inner = f" [{proto}] {target_str} "
+    width = len(plain_inner)
+    if ok:
+        b = C_GREEN_DIM
+        t = f"{C_BOLD}{C_GREEN}"
+    else:
+        b = C_BEET
+        t = C_BEET_TEXT
+
+    top = f"{b}╭{'─' * width}╮{C_RESET}"
+    mid = f"{b}│{C_RESET}{t}{plain_inner}{C_RESET}{b}│{C_RESET}  {status_txt}"
+    bot = f"{b}╰{'─' * width}╯{C_RESET}"
+    with PRINT_LOCK:
+        print(f"{top}\n{mid}\n{bot}", flush=True)
 
 
 def fetch_targets():
@@ -66,7 +98,6 @@ def fetch_targets():
 
 
 def probe_l2tp_ip(ip):
-    # ISAKMP / NAT-T / L2TP UDP probe
     ike_packet = b"\x00" * 8 + b"\x01\x10\x02\x00" + b"\x00" * 16
     for port in L2TP_PORTS:
         start = time.perf_counter()
@@ -76,9 +107,11 @@ def probe_l2tp_ip(ip):
                 sock.sendto(ike_packet if port in (500, 4500) else b"\xff\x02\x00\x0a\x00\x00\x00\x00\x00\x00", (ip, port))
                 sock.recvfrom(256)
                 ms = int((time.perf_counter() - start) * 1000)
+                render_box("L2TP", f"{ip}:{port}", True, ms)
                 return (ms, ip, port)
         except Exception:
             continue
+    render_box("L2TP", f"{ip}:1701", False)
     return None
 
 
@@ -93,18 +126,20 @@ def probe_sstp_ip(item):
             sock.settimeout(TIMEOUT)
             with ctx.wrap_socket(sock, server_hostname=ip) as ssock:
                 ms = int((time.perf_counter() - start) * 1000)
+                render_box("SSTP", f"{ip}:{port}", True, ms)
                 return (ms, ip, port)
     except Exception:
+        render_box("SSTP", f"{ip}:{port}", False)
         return None
 
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    print("=== Freenetvt L2TP + SSTP IP Scanner ===")
+    print(f"{C_CYAN}{C_BOLD}=== Freenetvt L2TP + SSTP Live Box Scanner ==={C_RESET}")
     print("Fetching VPN Gate list...")
     targets = fetch_targets()
     if not targets:
-        print("No VPN Gate targets fetched.")
+        print(f"{C_BEET_TEXT}No VPN Gate targets fetched.{C_RESET}")
         return
 
     unique_ips = []
@@ -114,7 +149,7 @@ def main():
             seen_ips.add(ip)
             unique_ips.append(ip)
 
-    print(f"[1/2] Probing L2TP/IPsec ({len(unique_ips)} unique IPs on UDP 1701/500/4500)...")
+    print(f"\n{C_CYAN}[1/2] Scanning L2TP/IPsec ({len(unique_ips)} IPs)...{C_RESET}")
     l2tp_results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
         for res in ex.map(probe_l2tp_ip, unique_ips):
@@ -130,11 +165,7 @@ def main():
     with open(L2TP_TOP5_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(l2tp_top5_lines) + ("\n" if l2tp_top5_lines else ""))
 
-    print(f"L2TP responsive IPs saved: {len(l2tp_results)}")
-    for line in l2tp_top5_lines:
-        print("  [L2TP]", line)
-
-    print(f"\n[2/2] Probing SSTP/TLS ({len(targets)} targets)...")
+    print(f"\n{C_CYAN}[2/2] Scanning SSTP/TLS ({len(targets)} IPs)...{C_RESET}")
     sstp_results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
         for res in ex.map(probe_sstp_ip, targets):
@@ -155,13 +186,11 @@ def main():
     with open(TOP5_FILE, "w", encoding="utf-8") as f:
         f.write(top5_content)
 
-    print(f"Total SSTP responsive IPs saved: {len(sstp_results)}")
-    print("--- Top 5 fastest SSTP (test these first) ---")
+    print(f"\n{C_GREEN}{C_BOLD}✔ L2TP Found: {len(l2tp_results)} | SSTP Found: {len(sstp_results)}{C_RESET}")
+    print(f"{C_GREEN}--- Top 5 Fastest SSTP (Test First) ---{C_RESET}")
     for line in top5_lines:
-        print(" ", line)
-    print(f"L2TP all file: {L2TP_ALL_FILE}")
-    print(f"SSTP all file: {ALL_FILE}")
-    print(f"SSTP top5 file:{TOP5_FILE}")
+        print(f"  {C_GREEN}• {line}{C_RESET}")
+    print(f"{C_DIM}All results saved in: {OUT_DIR}{C_RESET}")
 
 
 if __name__ == "__main__":
