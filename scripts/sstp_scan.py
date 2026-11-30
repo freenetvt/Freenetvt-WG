@@ -68,7 +68,7 @@ def probe_sstp_tls(item):
     try:
         with socket.create_connection((ip, port), timeout=TIMEOUT) as sock:
             sock.settimeout(TIMEOUT)
-            with ctx.wrap_socket(sock, server_hostname=ip) as ssock:
+            with ctx.wrap_socket(sock, server_hostname=(host or ip)) as ssock:
                 req = (
                     f"SSTP_DUPLEX_POST /sra_{{BA195980-CD49-458b-9E23-C84EE01CD75B}}/ HTTP/1.1\r\n"
                     f"Host: {host or ip}\r\n"
@@ -77,7 +77,7 @@ def probe_sstp_tls(item):
                 ssock.sendall(req)
                 data = ssock.recv(256)
                 ms = int((time.perf_counter() - start) * 1000)
-                return (ms, item, bool(data))
+                return (ms, item, True)
     except Exception:
         return None
 
