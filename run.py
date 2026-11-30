@@ -57,6 +57,8 @@ while True:
     print(f"{YELLOW}  [5] Scan SSTP (VPN Gate)
 [6] Save SSTP to Downloads
 [4]{RESET} Update files from GitHub")
+print("[5] Scan SSTP (VPN Gate)")
+print("[6] Save SSTP to Downloads")
     print(f"{RED}  [0]{RESET} Exit")
     print(f"{CYAN}{BOLD}╚══════════════════════════════════════════════╝{RESET}")
 
@@ -103,3 +105,22 @@ if str(locals().get("choice","")).strip()=="5":
  import subprocess; subprocess.run(["python","scripts/sstp_scan.py"])
 elif str(locals().get("choice","")).strip()=="6":
  import os,shutil; src="scripts/../sstp_output"; dst="/sdcard/Download/Freenetvt-SSTP"; os.makedirs(dst,exist_ok=True); [shutil.copy2(os.path.join(src,f),os.path.join(dst,f)) for f in os.listdir(src)] if os.path.isdir(src) else None; print("Done SSTP copy")
+
+if str(locals().get("choice", "")).strip() == "5":
+    import subprocess
+    subprocess.run(["python", "/data/data/com.termux/files/home/Freenetvt-WG/scripts/sstp_scan.py"])
+elif str(locals().get("choice", "")).strip() == "6":
+    import os, shutil
+    src_dir = "/data/data/com.termux/files/home/Freenetvt-WG/sstp_output"
+    dst_dir = "/sdcard/Download/Freenetvt-SSTP"
+    if not os.path.exists("/sdcard/Download"):
+        os.system("termux-setup-storage")
+    os.makedirs(dst_dir, exist_ok=True)
+    copied = 0
+    if os.path.isdir(src_dir):
+        for fname in os.listdir(src_dir):
+            fp = os.path.join(src_dir, fname)
+            if os.path.isfile(fp):
+                shutil.copy2(fp, os.path.join(dst_dir, fname))
+                copied += 1
+    print(f"Saved {copied} SSTP file(s) to {dst_dir}" if copied else "No SSTP scan files found yet. Run option [5] first.")
