@@ -5,17 +5,22 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 DEFAULT_CIDRS = [
+    "8.6.112.0/24",
     "162.159.192.0/24",
     "162.159.193.0/24",
     "162.159.195.0/24",
+    "185.229.58.0/24",
+    "185.229.59.0/24",
+    "185.229.60.0/24",
     "188.114.96.0/24",
     "188.114.97.0/24",
     "188.114.98.0/24",
     "188.114.99.0/24",
 ]
-DEFAULT_PORTS = [2408, 1701, 894, 908]
+DEFAULT_PORTS = [1387, 2408, 8854, 1701, 894, 908]
+SCAN_LIMIT = 500
 
-def test_endpoint(ip_str, port, timeout=1.2):
+def test_endpoint(ip_str, port, timeout=1.0):
     start = time.perf_counter()
     try:
         with socket.create_connection((ip_str, port), timeout=timeout):
@@ -26,24 +31,21 @@ def test_endpoint(ip_str, port, timeout=1.2):
 
 def main():
     print("=== Freenetvt IP Scanner ===")
-    custom = input("Enter CIDR range (or press Enter for default ranges): ").strip()
-    cidrs = [custom] if custom else DEFAULT_CIDRS
-
     all_ips = []
-    for cidr in cidrs:
+    for cidr in DEFAULT_CIDRS:
         try:
             net = ipaddress.ip_network(cidr, strict=False)
             all_ips.extend([str(ip) for ip in net.hosts()])
         except ValueError:
-            print(f"Invalid CIDR skipped: {cidr}")
+            pass
 
     random.shuffle(all_ips)
-    sample_ips = all_ips[:150]
+    sample_ips = all_ips[:SCAN_LIMIT]
     tasks = [(ip, random.choice(DEFAULT_PORTS)) for ip in sample_ips]
 
     print(f"Scanning {len(tasks)} endpoints... Please wait.\n")
     clean = []
-    with ThreadPoolExecutor(max_workers=40) as pool:
+    with ThreadPoolExecutor(max_workers=50) as pool:
         futures = [pool.submit(test_endpoint, ip, port) for ip, port in tasks]
         for fut in as_completed(futures):
             res = fut.result()
