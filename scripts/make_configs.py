@@ -42,7 +42,7 @@ def main():
             print("SKIP", flush=True)
             continue
         print("OK", flush=True)
-        tag = urllib.parse.quote(f"Freenetvt #{idx} - {ep}", safe="")
+        tag = urllib.parse.quote("Freenetvt", safe="")
         uri = (
             f"wireguard://{priv_key}@{ep}"
             f"?address=172.16.0.2/32&mtu=1280&publickey={pub_key}#{tag}"
