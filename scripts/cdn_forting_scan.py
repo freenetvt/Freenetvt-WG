@@ -10,23 +10,31 @@ ALL_FILE = os.path.join(OUT_DIR, "cdn_forting_candidates.txt")
 TOP5_FILE = os.path.join(OUT_DIR, "cdn_forting_top5.txt")
 COMMA_FILE = os.path.join(OUT_DIR, "cdn_edge_comma.txt")
 
-CDN_EDGE_IPS = [
-    "104.16.123.96",
-    "104.17.123.96",
-    "104.18.123.96",
-    "104.19.123.96",
-    "104.21.123.96",
-    "104.22.123.96",
-    "172.67.123.96",
-    "141.101.90.1",
-    "151.101.1.69",
-    "151.101.65.69",
-    "199.232.194.133",
-    "13.107.42.14",
-]
+
+def build_cdn_edge_pool():
+    prefixes = [
+        "104.16.", "104.17.", "104.18.", "104.19.", "104.20.", "104.21.", "104.22.",
+        "172.67.", "141.101.", "162.159.", "151.101.", "199.232.", "13.107."
+    ]
+    pool = []
+    for p in prefixes:
+        for third in (1, 2, 10, 20, 50, 100, 123, 150, 200):
+            for fourth in (1, 14, 69, 96, 133):
+                pool.append(f"{p}{third}.{fourth}")
+    # حذف تکراری با حفظ ترتیب
+    seen = set()
+    unique = []
+    for ip in pool:
+        if ip not in seen:
+            seen.add(ip)
+            unique.append(ip)
+    return unique
+
+
+CDN_EDGE_IPS = build_cdn_edge_pool()
 PORT = 443
-TIMEOUT = 2.5
-WORKERS = 20
+TIMEOUT = 2.0
+WORKERS = 40
 
 C_RESET = "\033[0m"
 C_BOLD = "\033[1m"
@@ -77,7 +85,7 @@ def probe_ip(ip):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    print(f"{C_CYAN}{C_BOLD}=== Freenetvt CDN Fronting Edge Scanner ==={C_RESET}")
+    print(f"{C_CYAN}{C_BOLD}=== Freenetvt CDN Fronting Scanner ({len(CDN_EDGE_IPS)} IPs) ==={C_RESET}")
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
         for res in ex.map(probe_ip, CDN_EDGE_IPS):
@@ -96,7 +104,7 @@ def main():
     with open(COMMA_FILE, "w", encoding="utf-8") as f:
         f.write(comma_str + ("\n" if comma_str else ""))
 
-    print(f"\n{C_GREEN}{C_BOLD}✔ Responsive CDN Edge IPs: {len(results)}{C_RESET}")
+    print(f"\n{C_GREEN}{C_BOLD}✔ Responsive CDN Edge IPs: {len(results)} / {len(CDN_EDGE_IPS)}{C_RESET}")
     if comma_str:
         print(f"{C_GREEN}Comma-separated (for CDN Edge field):{C_RESET}\n{comma_str}")
     print(f"{C_DIM}Saved in: {OUT_DIR}{C_RESET}")
