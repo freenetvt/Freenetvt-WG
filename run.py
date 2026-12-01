@@ -93,6 +93,8 @@ def main():
         elif choice == "0":
             clear_screen()
             sys.exit(0)
+        elif _run_cdn_menu_choice(choice):
+            input(f"\n{C_DIM}Press Enter to continue...{C_RESET}")
         else:
             print(f"{C_RED}گزینه نامعتبر است.{C_RESET}")
             input(f"{C_DIM}Enter برای ادامه...{C_RESET}")
