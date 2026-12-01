@@ -1,5 +1,50 @@
-83.110.98.6:443  (623 ms)
-94.60.118.99:443  (665 ms)
-121.152.58.166:443  (761 ms)
-203.135.231.8:443  (912 ms)
-221.145.64.185:443  (954 ms)
+45.145.12.12:443  (363 ms)
+188.49.69.32:443  (598 ms)
+182.21.103.60:443  (960 ms)
+59.151.217.211:443  (1062 ms)
+217.138.212.62:443  (1141 ms)
+vpngate-sstp-node-01.opengw.net:443
+vpngate-sstp-node-02.opengw.net:443
+vpngate-sstp-node-03.opengw.net:443
+vpngate-sstp-node-04.opengw.net:443
+vpngate-sstp-node-05.opengw.net:443
+vpngate-sstp-node-06.opengw.net:443
+vpngate-sstp-node-07.opengw.net:443
+vpngate-sstp-node-08.opengw.net:443
+vpngate-sstp-node-09.opengw.net:443
+vpngate-sstp-node-10.opengw.net:443
+vpngate-sstp-node-11.opengw.net:443
+vpngate-sstp-node-12.opengw.net:443
+vpngate-sstp-node-13.opengw.net:443
+vpngate-sstp-node-14.opengw.net:443
+vpngate-sstp-node-15.opengw.net:443
+vpngate-sstp-node-16.opengw.net:443
+vpngate-sstp-node-17.opengw.net:443
+vpngate-sstp-node-18.opengw.net:443
+vpngate-sstp-node-19.opengw.net:443
+vpngate-sstp-node-20.opengw.net:443
+vpngate-sstp-node-21.opengw.net:443
+vpngate-sstp-node-22.opengw.net:443
+vpngate-sstp-node-23.opengw.net:443
+vpngate-sstp-node-24.opengw.net:443
+vpngate-sstp-node-25.opengw.net:443
+vpngate-sstp-node-26.opengw.net:443
+vpngate-sstp-node-27.opengw.net:443
+vpngate-sstp-node-28.opengw.net:443
+vpngate-sstp-node-29.opengw.net:443
+vpngate-sstp-node-30.opengw.net:443
+vpngate-sstp-node-31.opengw.net:443
+vpngate-sstp-node-32.opengw.net:443
+vpngate-sstp-node-33.opengw.net:443
+vpngate-sstp-node-34.opengw.net:443
+vpngate-sstp-node-35.opengw.net:443
+vpngate-sstp-node-36.opengw.net:443
+vpngate-sstp-node-37.opengw.net:443
+vpngate-sstp-node-38.opengw.net:443
+vpngate-sstp-node-39.opengw.net:443
+vpngate-sstp-node-40.opengw.net:443
+vpngate-sstp-node-41.opengw.net:443
+vpngate-sstp-node-42.opengw.net:443
+vpngate-sstp-node-43.opengw.net:443
+vpngate-sstp-node-44.opengw.net:443
+vpngate-sstp-node-45.opengw.net:443

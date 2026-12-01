@@ -158,7 +158,7 @@ def main():
     l2tp_results.sort(key=lambda x: x[0])
 
     l2tp_all_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in l2tp_results]
-    l2tp_top5_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in l2tp_results[:5]]
+    l2tp_top5_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in l2tp_results[:50]]
 
     with open(L2TP_ALL_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(l2tp_all_lines) + ("\n" if l2tp_all_lines else ""))
@@ -174,7 +174,7 @@ def main():
     sstp_results.sort(key=lambda x: x[0])
 
     all_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in sstp_results]
-    top5_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in sstp_results[:5]]
+    top5_lines = [f"{ip}:{port}  ({ms} ms)" for ms, ip, port in sstp_results[:50]]
 
     all_content = "\n".join(all_lines) + ("\n" if all_lines else "")
     top5_content = "\n".join(top5_lines) + ("\n" if top5_lines else "")
